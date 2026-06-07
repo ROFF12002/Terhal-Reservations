@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد تراخيص نظام ترحال</title>
+    <!-- تضمين مكتبات التصميم والتشفير -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap');
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-8 border border-slate-200">
+        <div class="flex items-center justify-center mb-6">
+            <div class="bg-emerald-100 p-4 rounded-full">
+                <svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            </div>
+        </div>
+        <h1 class="text-2xl font-bold text-center text-slate-800 mb-2">مولد تراخيص نظام ترحال</h1>
+        <p class="text-center text-slate-500 mb-8 text-sm">أداة الإدارة - صُممت لتوليد مفاتيح التفعيل للعملاء بأمان وسهولة.</p>
+
+        <div class="space-y-5">
+            <!-- Hardware ID -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">كود الجهاز (Hardware ID):</label>
+                <input type="text" id="hwid" placeholder="الصق كود الجهاز المقفل هنا..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition font-mono text-left tracking-wider" dir="ltr">
+            </div>
+
+            <!-- Duration -->
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">مدة التفعيل المطوبة:</label>
+                <select id="duration" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-white font-semibold text-slate-700">
+                    <option value="5m">5 دقائق (نسخة تجريبية)</option>
+                    <option value="1h">ساعة واحدة</option>
+                    <option value="1d">يوم واحد</option>
+                    <option value="1w">أسبوع واحد</option>
+                    <option value="1mo">شهر واحد</option>
+                    <option value="3mo">3 أشهر</option>
+                    <option value="6mo">6 أشهر</option>
+                    <option value="1y" selected>سنة واحدة</option>
+                    <option value="lifetime">تفعيل دائم (مدى الحياة)</option>
+                </select>
+            </div>
+
+            <!-- Generate Button -->
+            <button onclick="generateLicense()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-xl shadow-md transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                توليد مفتاح التفعيل
+            </button>
+
+            <!-- Output -->
+            <div id="outputContainer" class="hidden mt-6 bg-emerald-50 rounded-xl p-5 border border-emerald-200">
+                <label class="block text-sm font-bold text-emerald-800 mb-2">مفتاح التفعيل (انسخه وأرسله للعميل):</label>
+                <div class="relative">
+                    <textarea id="licenseOutput" readonly class="w-full h-24 px-4 py-3 rounded-lg border border-emerald-300 focus:outline-none font-mono text-sm text-left resize-none bg-white tracking-widest text-slate-600 shadow-inner" dir="ltr"></textarea>
+                </div>
+                <button id="copyBtn" onclick="copyLicense()" class="mt-3 w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg transition flex items-center justify-center gap-2 shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    نسخ المفتاح
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateLicense() {
+            const hwid = document.getElementById('hwid').value.trim();
+            const duration = document.getElementById('duration').value;
+            const outputContainer = document.getElementById('outputContainer');
+            const licenseOutput = document.getElementById('licenseOutput');
+            const copyBtn = document.getElementById('copyBtn');
+
+            if (!hwid) {
+                alert(' عذراً، الرجاء لصق كود الجهاز أولاً!');
+                return;
+            }
+
+            const now = Date.now();
+            let expiry = 0;
+
+            // تحديد وقت الانتهاء بالمللي ثانية
+            switch (duration) {
+                case '5m': expiry = now + (5 * 60 * 1000); break;
+                case '1h': expiry = now + (60 * 60 * 1000); break;
+                case '1d': expiry = now + (24 * 60 * 60 * 1000); break;
+                case '1w': expiry = now + (7 * 24 * 60 * 60 * 1000); break;
+                case '1mo': expiry = now + (30 * 24 * 60 * 60 * 1000); break;
+                case '3mo': expiry = now + (90 * 24 * 60 * 60 * 1000); break;
+                case '6mo': expiry = now + (180 * 24 * 60 * 60 * 1000); break;
+                case '1y': expiry = now + (365 * 24 * 60 * 60 * 1000); break;
+                case 'lifetime': expiry = 'lifetime'; break;
+            }
+
+            try {
+                // نفس خوارزمية التشفير الموجودة في Node.js ولكن لتعمل في المتصفح
+                const secretString = 'TERHAL_SUPER_SECRET_KEY_2026_!@#';
+                const secretHash = CryptoJS.SHA256(secretString); // يعادل crypto.createHash
+                
+                const iv = CryptoJS.lib.WordArray.create(new Uint32Array(4)); // يعادل Buffer.alloc(16, 0)
+
+                const data = `${hwid}:${expiry}`;
+                
+                // تشفير AES-256-CBC
+                const encrypted = CryptoJS.AES.encrypt(data, secretHash, {
+                    iv: iv,
+                    mode: CryptoJS.mode.CBC,
+                    padding: CryptoJS.pad.Pkcs7
+                });
+
+                // تحويل المخرج إلى Hex ليتوافق مع تطبيقك
+                const token = encrypted.ciphertext.toString(CryptoJS.enc.Hex);
+
+                licenseOutput.value = token;
+                
+                // إعادة ضبط زر النسخ
+                outputContainer.classList.remove('hidden');
+                copyBtn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg> نسخ المفتاح`;
+                copyBtn.classList.remove('bg-emerald-800');
+                
+            } catch (e) {
+                console.error(e);
+                alert('حدث خطأ أثناء التوليد، يرجى المحاولة مرة أخرى.');
+            }
+        }
+
+        function copyLicense() {
+            const licenseOutput = document.getElementById('licenseOutput');
+            const btn = document.getElementById('copyBtn');
+            
+            licenseOutput.select();
+            document.execCommand('copy');
+            
+            // تغيير شكل الزر لتأكيد النسخ
+            btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> تم النسخ بنجاح!`;
+            btn.classList.add('bg-emerald-800');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+import fs from "fs"; fs.writeFileSync("test.txt", "hello"); const fd = fs.openSync("test.txt", "r"); try { fs.renameSync("test.txt", "test.txt.old"); console.log("Rename Success"); fs.unlinkSync("test.txt.old"); } catch(e) { console.log("Rename Failed", e.code) } fs.closeSync(fd);

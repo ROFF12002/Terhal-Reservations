@@ -1,0 +1,1 @@
+const fs = require("fs"); const Database = require("better-sqlite3"); const db = new Database("test-db.db"); try { fs.renameSync("test-db.db", "test-db.db_old"); console.log("Renamed successfully!"); } catch(e) { console.error("Rename failed:", e.message); } db.close();

@@ -1,0 +1,68 @@
+Created At: 2026-06-07T01:28:39Z
+Completed At: 2026-06-07T01:29:10Z
+The following changes were made by the multi_replace_file_content tool to: c:\Users\m\Downloads\ABDM\Compressed\t-shal-reservations-main_1\تطبيق ترحال جاهز\src\components\SettingsSection.tsx. If relevant, proactively run terminal commands to execute this code for the USER. Don't ask for permission.
+[diff_block_start]
+@@ -1,358 +1,361 @@
+ import { useState, useRef, useEffect } from 'react';
+ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+-import { Button } from '@/components/ui/button';
+-import { Input } from '@/components/ui/input';
+-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+-import { Switch } from "@/components/ui/switch";
+-import { CompanySettings } from '@/lib/types';
+-import { PlusCircle, Trash2, Eye, EyeOff, Copy, Upload, AlertTriangle, Save, FolderOpen, Sun, Moon, Palette, Sparkles, Zap, Infinity, Waves, Grid3x3, Check, ChevronUp, ChevronDown, ArrowUpDown, Rows3, Columns3, RotateCcw, CloudDownload, CloudUpload } from 'lucide-react';
+-import { toast } from 'sonner';
+-import { downloadBackup, restoreData, clearData, saveNativeBackup } from '@/lib/backup';
+-import { manualPushToCloud, manualPullFromCloud } from '@/lib/syncEngine';
+-
+-import { PasswordPromptDialog } from './PasswordPromptDialog';
+-
+-interface SettingsSectionProps {
+-  settings: CompanySettings;
+-  onSave: (settings: CompanySettings) => void;
+-}
+-
+-const SettingsSection = ({ settings, onSave }: SettingsSectionProps) => {
+-  const [form, setForm] = useState(settings);
+-  const [draggedSectionIndex, setDraggedSectionIndex] = useState<number | null>(null);
+-  const [oldPassword, setOldPassword] = useState('');
+-  const [newPassword, setNewPassword] = useState('');
+-  const [confirmPassword, setConfirmPassword] = useState('');
+-  const [cashierManagerP
+<truncated 45282 bytes>
+sName="text-primary w-6 h-6" />
+-                تفاصيل الاشتراك والرخصة
+-              </CardTitle>
+-              <CardDescription className="text-base text-muted-foreground mt-1">
+-                عرض حالة الترخيص الحالي وتاريخ الانتهاء
+-              </CardDescription>
+-            </CardHeader>
+-            <CardContent className="pt-6">
+-              {subscriptionInfo ? (
+-                <div className="space-y-4">
+-                  <div className="flex flex-col md:flex-row md:items-center justify-between bg-card p-6 rounded-2xl border-2 border-border shadow-sm">
+-                    <div className="space-y-2">
+-                      <p className="text-sm font-bold text-muted-foreground uppercase opacity-80">حالة الرخصة</p>
+-                      <div className="flex items-center gap-3">
+-                        <div className={`w-4 h-4 rounded-full animate-pulse ${subscriptionInfo.valid ? 'bg-green-500' : 'bg-red-500'}`}></div>
+-                        <h3 className="text-xl font-bold">
+-                          {subscriptionInfo.valid ? 'نشط وفعال' : 'غير فعال / منتهي'}
+-                        </h3>
+-                      </div>
+-                    </div>
+-                    {subscriptionInfo.message && (
+-                      <div className="mt-4 md:mt-0 text-left">
+-                        <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-primary/10 text-primary">
+-                          {subscriptionInfo.message}
+-                        </span>
+-                      </div>
+-                    )}
+-                  </div>
+-
+-                  
+-                    {(subscriptionInfo.adminName || subscriptionInfo.clientPhone) && (
+-                      <div className="bg-card p-4 r
+<truncated 1918 bytes>
+
+NOTE: The output was truncated because it was too long. Use a more targeted query or a smaller range to get the information you need.

@@ -1,0 +1,139 @@
+const TelegramBot = require('node-telegram-bot-api');
+const crypto = require('crypto');
+const fs = require('fs');
+
+// التوكن الخاص بالبوت
+const token = '8669592282:AAFax25j0R3oGaAAFQgb6i--GgUqlGIgjbo';
+const SECRET_KEY = crypto.createHash('sha256').update('TERHAL_SUPER_SECRET_KEY_2026_!@#').digest();
+const bot = new TelegramBot(token, { polling: true });
+const validDurations = ['5m', '1h', '1d', '1w', '1mo', '3mo', '6mo', '1y', 'lifetime'];
+
+const BANNED_FILE = './banned_hwids.json';
+let bannedData = { hwids: [], sync_message_id: null };
+
+if (fs.existsSync(BANNED_FILE)) {
+  bannedData = JSON.parse(fs.readFileSync(BANNED_FILE, 'utf-8'));
+}
+
+function saveBannedData() {
+  fs.writeFileSync(BANNED_FILE, JSON.stringify(bannedData, null, 2), 'utf-8');
+}
+
+async function syncBannedMessageToTelegram(chatId) {
+  const text = `⛔️ BANNED_DEVICES ⛔️\n\n${bannedData.hwids.length > 0 ? bannedData.hwids.join('\n') : 'لا يوجد أجهزة محظورة.'}\n\n⚠️ الرجاء عدم حذف أو فك تثبيت هذه الرسالة لأن التطبيقات تعتمد عليها للتحقق من الحظر.`;
+  
+  if (bannedData.sync_message_id) {
+    try {
+      await bot.editMessageText(text, {
+        chat_id: chatId,
+        message_id: bannedData.sync_message_id
+      });
+      return;
+    } catch (e) {
+      // Message might have been deleted, proceed to create a new one
+    }
+  }
+
+  try {
+    const msg = await bot.sendMessage(chatId, text);
+    bannedData.sync_message_id = msg.message_id;
+    saveBannedData();
+    await bot.pinChatMessage(chatId, msg.message_id, { disable_notification: true });
+  } catch (e) {
+    console.error("خطأ أثناء تحديث رسالة الحظر للمجموعة:", e);
+  }
+}
+
+console.log('================================================================');
+console.log('🚀 بوت الإدارة والحظر جاهز للعمل!');
+console.log('🛑 لحظر جهاز اكتب: /ban HWID');
+console.log('✅ لإلغاء حظر جهاز اكتب: /unban HWID');
+console.log('🔑 لتوليد تفعيل: قم بالرد على طلب التفعيل بمدة (مثل 1y أو 5m)');
+console.log('================================================================');
+
+// أمر الحظر
+bot.onText(/\/ban (.+)/, async (msg, match) => {
+  const chatId = msg.chat.id;
+  const hwid = match[1].trim().toUpperCase();
+  if (!bannedData.hwids.includes(hwid)) {
+    bannedData.hwids.push(hwid);
+    saveBannedData();
+    await syncBannedMessageToTelegram(chatId);
+    bot.sendMessage(chatId, `🚫 تم حظر الجهاز: \`${hwid}\`\n(سيتم إيقافه تلقائياً عند اتصاله بالإنترنت)`, { parse_mode: 'Markdown' });
+  } else {
+    bot.sendMessage(chatId, "⚠️ هذا الجهاز محظور مسبقاً.");
+  }
+});
+
+// أمر فك الحظر
+bot.onText(/\/unban (.+)/, async (msg, match) => {
+  const chatId = msg.chat.id;
+  const hwid = match[1].trim().toUpperCase();
+  const idx = bannedData.hwids.indexOf(hwid);
+  if (idx !== -1) {
+    bannedData.hwids.splice(idx, 1);
+    saveBannedData();
+    await syncBannedMessageToTelegram(chatId);
+    bot.sendMessage(chatId, `✅ تم فك الحظر عن الجهاز: \`${hwid}\``, { parse_mode: 'Markdown' });
+  } else {
+    bot.sendMessage(chatId, "⚠️ هذا الجهاز غير موجود في قائمة الحظر.");
+  }
+});
+
+// رسالة المساعدة /start
+bot.onText(/\/start/, (msg) => {
+  const chatId = msg.chat.id;
+  const reply = `أهلاً بك يا مدير! 🛡️\n\nلتوليد تفعيل: قم بعمل Reply بمدة الاشتراك (مثل 1y)\nلحظر جهاز: /ban HWID\nلفك الحظر: /unban HWID`;
+  bot.sendMessage(chatId, reply, { parse_mode: 'Markdown' });
+});
+
+// توليد التفعيل عبر الرد (Reply)
+bot.on('message', (msg) => {
+  const chatId = msg.chat.id;
+
+  if (msg.reply_to_message && msg.text && !msg.text.startsWith('/')) {
+    const text = msg.text.trim().toLowerCase();
+
+    if (validDurations.includes(text)) {
+      const originalText = msg.reply_to_message.text;
+      const hwidMatch = originalText ? originalText.match(/كود الجهاز المطلوب تفعيله:\s*([A-Z0-9]+)/) : null;
+
+      if (hwidMatch && hwidMatch[1]) {
+        const hwid = hwidMatch[1];
+        const duration = text;
+        const now = Date.now();
+        let expiry = 0;
+
+        switch (duration) {
+          case '5m': expiry = now + (5 * 60 * 1000); break;
+          case '1h': expiry = now + (60 * 60 * 1000); break;
+          case '1d': expiry = now + (24 * 60 * 60 * 1000); break;
+          case '1w': expiry = now + (7 * 24 * 60 * 60 * 1000); break;
+          case '1mo': expiry = now + (30 * 24 * 60 * 60 * 1000); break;
+          case '3mo': expiry = now + (90 * 24 * 60 * 60 * 1000); break;
+          case '6mo': expiry = now + (180 * 24 * 60 * 60 * 1000); break;
+          case '1y': expiry = now + (365 * 24 * 60 * 60 * 1000); break;
+          case 'lifetime': expiry = 'lifetime'; break;
+        }
+
+        try {
+          const cipher = crypto.createCipheriv('aes-256-cbc', SECRET_KEY, Buffer.alloc(16, 0));
+          let tokenStr = cipher.update(`${hwid}:${expiry}`, 'utf8', 'hex');
+          tokenStr += cipher.final('hex');
+
+          const finalReply = `✅ <b>تم توليد التفعيل المتصل:</b> ${duration}\n\n🔑 <b>رمز التفعيل:</b>\n<code>${tokenStr}</code>\n\n<i>(اضغط على الرمز لنسخه وأرسله للعميل)</i>`;
+          bot.sendMessage(chatId, finalReply, { reply_to_message_id: msg.message_id, parse_mode: 'HTML' });
+          console.log(`[+] تم توليد تفعيل للكود: ${hwid}`);
+
+        } catch (e) {
+          bot.sendMessage(chatId, "❌ عذراً، حدث خطأ داخلي أثناء توليد الترخيص.");
+        }
+      }
+    } else {
+      if (msg.reply_to_message.text && msg.reply_to_message.text.includes("كود الجهاز المطلوب تفعيله")) {
+        const errorMsg = `❌ <b>عذراً، هذه المدة غير صحيحة!</b>\nيرجى كتابة إحدى المدد التالية (مثل 1y أو 5m)`;
+        bot.sendMessage(chatId, errorMsg, { reply_to_message_id: msg.message_id, parse_mode: 'HTML' });
+      }
+    }
+  }
+});

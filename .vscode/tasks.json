@@ -1,0 +1,433 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run tracker script",
+			"type": "shell",
+			"command": "node rewrite_tracker_statement.cjs",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "npm build",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Fix setImmediate",
+			"type": "shell",
+			"command": "node fix_setimmediate.cjs"
+		},
+		{
+			"label": "Check BookingForm",
+			"type": "shell",
+			"command": "node -e \"const fs = require('fs'); console.log(fs.readFileSync('src/components/BookingForm.tsx', 'utf8').substring(1000, 2000));\""
+		},
+		{
+			"label": "Run checks",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Run checks 2",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Run checks 3",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Run checks 4",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Run checks 5",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Check NotificationCenter",
+			"type": "shell",
+			"command": "node -e \"const fs = require('fs'); console.log(fs.readFileSync('src/components/NotificationCenter.tsx', 'utf8').substring(0, 1000));\""
+		},
+		{
+			"label": "Run checks 6",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Run checks 6",
+			"type": "shell",
+			"command": "node check_ui.cjs"
+		},
+		{
+			"label": "Run node",
+			"type": "shell",
+			"command": "node fix_saveclient.cjs"
+		},
+		{
+			"label": "Run fix",
+			"type": "shell",
+			"command": "node fix_saveclient.cjs"
+		},
+		{
+			"label": "Run checks 6",
+			"type": "shell",
+			"command": "node check_saveclient.cjs"
+		},
+		{
+			"label": "Run checks 7",
+			"type": "shell",
+			"command": "node check_saveclient.cjs"
+		},
+		{
+			"label": "Read usage",
+			"type": "shell",
+			"command": "node -e \"const fs = require('fs'); const code = fs.readFileSync('src/components/BookingForm.tsx', 'utf8'); const lines = code.split('\\n'); lines.forEach((l,i) => { if(l.includes('saveClient')) { console.log('------'); for(let j=i-10; j<i+15; j++) console.log((j+1) + ': ' + lines[j]); } });\""
+		},
+		{
+			"label": "Run checks 8",
+			"type": "shell",
+			"command": "node check_saveclient2.cjs"
+		},
+		{
+			"label": "Search saveclient",
+			"type": "shell",
+			"command": "node -e \"const fs=require('fs'); fs.readdirSync('src/components').forEach(f=>{ if(!f.endsWith('.tsx')) return; const c = fs.readFileSync('src/components/'+f, 'utf8'); if(c.includes('saveClient(') && !c.includes('import ') && !c.includes('saveClient')) console.log(f); })\""
+		},
+		{
+			"label": "Run checks 9",
+			"type": "shell",
+			"command": "node check_saveclient3.cjs"
+		},
+		{
+			"label": "Search all saveclient",
+			"type": "shell",
+			"command": "node -e \"const fs=require('fs'); const scan=d=>{fs.readdirSync(d).forEach(f=>{const p=d+'/'+f; if(fs.statSync(p).isDirectory())scan(p); else if(p.endsWith('.tsx')||p.endsWith('.ts')){const l=fs.readFileSync(p,'utf8').split('\\n'); l.forEach((line,i)=>{if(line.includes('saveClient')) console.log(p+':'+(i+1)+': '+line.trim());})}})}; scan('src');\""
+		},
+		{
+			"label": "Scan saveclient",
+			"type": "shell",
+			"command": "node scan_saveclient.cjs"
+		},
+		{
+			"label": "Fix Arabic Garbled Text",
+			"type": "shell",
+			"command": "node clean_arabic_v2.cjs; npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Run Arabic Script JS",
+			"type": "shell",
+			"command": "node clean_arabic_v2.js; npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Run Cleanup and Build",
+			"type": "shell",
+			"command": "node clean_arabic_v3.cjs && npm run build",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run Cleanup and Build Fix",
+			"type": "shell",
+			"command": "node clean_arabic_v3.cjs; npm run build",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Run final UI strings fix",
+			"type": "shell",
+			"command": "node clean_arabic_v4.cjs",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Run Final Cleanup And Build",
+			"type": "shell",
+			"command": "node clean_arabic_v5.cjs; npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Inject Storage Fix And Rebuild",
+			"type": "shell",
+			"command": "node inject_fs_fix.cjs; npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Build with Client tables",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Patch Modal",
+			"type": "shell",
+			"command": "node patchHotelSelection.js"
+		},
+		{
+			"label": "Patch Modal 2",
+			"type": "shell",
+			"command": "Rename-Item patchHotelSelection.js patchHotelSelection.cjs -Force; node patchHotelSelection.cjs"
+		},
+		{
+			"label": "Patch Modal 3",
+			"type": "shell",
+			"command": "node patchHotelSelection2.cjs"
+		},
+		{
+			"label": "Check Bookings",
+			"type": "shell",
+			"command": "node check_book.mjs"
+		},
+		{
+			"label": "Read Room Allocation",
+			"type": "shell",
+			"command": "node -e \"console.log(require('fs').readFileSync('src/components/RoomAllocationTracker.tsx', 'utf8'))\""
+		},
+		{
+			"label": "Read Files",
+			"type": "shell",
+			"command": "node read_files.cjs"
+		},
+		{
+			"label": "Read Supplier Bookings",
+			"type": "shell",
+			"command": "node read_supplier_bks.cjs"
+		},
+		{
+			"label": "Read Block",
+			"type": "shell",
+			"command": "node read_sb_block.cjs"
+		},
+		{
+			"label": "Read Helper",
+			"type": "shell",
+			"command": "node read_helper.cjs"
+		},
+		{
+			"label": "Read Tracker",
+			"type": "shell",
+			"command": "node read_tracker.cjs"
+		},
+		{
+			"label": "Read Storage",
+			"type": "shell",
+			"command": "node read_storage.cjs"
+		},
+		{
+			"label": "Add Alloc",
+			"type": "shell",
+			"command": "node add_alloc.cjs"
+		},
+		{
+			"label": "Save Booking",
+			"type": "shell",
+			"command": "node save_booking.cjs"
+		},
+		{
+			"label": "Save Booking2",
+			"type": "shell",
+			"command": "node save_booking2.cjs"
+		},
+		{
+			"label": "Sync Alloc",
+			"type": "shell",
+			"command": "node sync_alloc.cjs"
+		},
+		{
+			"label": "Read Sync Type",
+			"type": "shell",
+			"command": "type c:\\Users\\m\\AppData\\Roaming\\Code\\User\\workspaceStorage\\1a053540f06f006e3c355bb8f93929cf\\GitHub.copilot-chat\\chat-session-resources\\3c8a3b60-b558-459e-8bf0-354c4c95e91b\\call_MHw0NFBBYzcwZ1Y2ZmkzQzJCYVY__vscode-1776250325186\\content.txt"
+		},
+		{
+			"label": "Read Txt",
+			"type": "shell",
+			"command": "node read_txt.cjs"
+		},
+		{
+			"label": "Read Sync",
+			"type": "shell",
+			"command": "node read_sync.cjs"
+		},
+		{
+			"label": "Read Alloc Log",
+			"type": "shell",
+			"command": "node read_room_alloc_log.cjs"
+		},
+		{
+			"label": "Read interface",
+			"type": "shell",
+			"command": "node -e \"const fs = require('fs'); const s = fs.readFileSync('src/lib/storage.ts', 'utf8'); console.log(s.substring(s.indexOf('export interface RoomAllocationRecord'), s.indexOf('export interface RoomDeductionLog')));\""
+		},
+		{
+			"label": "Read Interface",
+			"type": "shell",
+			"command": "node read_interface.cjs"
+		},
+		{
+			"label": "Read Interface 2",
+			"type": "shell",
+			"command": "node read_interface2.cjs"
+		},
+		{
+			"label": "Read Interface 3",
+			"type": "shell",
+			"command": "node read_interface3.cjs"
+		},
+		{
+			"label": "Patch Alloc",
+			"type": "shell",
+			"command": "node patch_storage_alloc.cjs"
+		},
+		{
+			"label": "Run Patch22",
+			"type": "shell",
+			"command": "node patch22.cjs"
+		},
+		{
+			"label": "Read Booking Int",
+			"type": "shell",
+			"command": "node read_booking_int.cjs"
+		},
+		{
+			"label": "Read Form Prices",
+			"type": "shell",
+			"command": "node read_form_prices.cjs"
+		},
+		{
+			"label": "Read Opt",
+			"type": "shell",
+			"command": "node read_opt.cjs"
+		},
+		{
+			"label": "Read Opt 2",
+			"type": "shell",
+			"command": "node read_opt2.cjs"
+		},
+		{
+			"label": "Read Room Detail",
+			"type": "shell",
+			"command": "node read_room_detail.cjs"
+		},
+		{
+			"label": "Read All Types",
+			"type": "shell",
+			"command": "node read_types.cjs"
+		},
+		{
+			"label": "Read Opt 3",
+			"type": "shell",
+			"command": "node read_opt3.cjs"
+		},
+		{
+			"label": "Read Opt 4",
+			"type": "shell",
+			"command": "node -e \"const code = require('fs').readFileSync('src/components/BookingForm.tsx', 'utf8'); const lines = code.split('\\n'); for(let i=645; i<700; i++) if (lines[i].includes('opt')) console.log((i+1)+':'+lines[i].trim());\""
+		},
+		{
+			"label": "Read Opt5",
+			"type": "shell",
+			"command": "node read_opt5.cjs"
+		},
+		{
+			"label": "Read Opt 6",
+			"type": "shell",
+			"command": "node read_opt6.cjs"
+		},
+		{
+			"label": "Read Opt7",
+			"type": "shell",
+			"command": "node read_opt7.cjs"
+		},
+		{
+			"label": "Read Opt8",
+			"type": "shell",
+			"command": "node read_opt8.cjs"
+		},
+		{
+			"label": "Read Util",
+			"type": "shell",
+			"command": "node read_util.cjs"
+		},
+		{
+			"label": "Read Util2",
+			"type": "shell",
+			"command": "node read_util2.cjs"
+		},
+		{
+			"label": "Patch Allocation",
+			"type": "shell",
+			"command": "node patch_allocation.cjs"
+		},
+		{
+			"label": "Patch Allocation 2",
+			"type": "shell",
+			"command": "node patch_allocation2.cjs"
+		},
+		{
+			"label": "Patch Allocation 3",
+			"type": "shell",
+			"command": "node patch_allocation3.cjs"
+		},
+		{
+			"label": "Patch Helper",
+			"type": "shell",
+			"command": "node patch_helper.cjs"
+		},
+		{
+			"label": "Patch Helper Import and Build",
+			"type": "shell",
+			"command": "node patch_helper_import.cjs; npm run build"
+		},
+		{
+			"label": "Check Form",
+			"type": "shell",
+			"command": "node check_form.cjs"
+		},
+		{
+			"label": "Check Profit",
+			"type": "shell",
+			"command": "node check_profit.cjs"
+		},
+		{
+			"label": "Check Profit 2",
+			"type": "shell",
+			"command": "node check_profit2.cjs"
+		},
+		{
+			"label": "Check Profit 3",
+			"type": "shell",
+			"command": "node check_profit3.cjs"
+		},
+		{
+			"label": "Patch Profit",
+			"type": "shell",
+			"command": "node patch_profit.cjs"
+		},
+		{
+			"label": "Check Table",
+			"type": "shell",
+			"command": "node check_table.cjs"
+		},
+		{
+			"label": "Check Index Table",
+			"type": "shell",
+			"command": "node check_index_table.cjs"
+		}
+	]
+}
